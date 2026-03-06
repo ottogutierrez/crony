@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-x86:
+    name: Build (Intel)
+    runs-on: macos-13
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update Rust
+        run: rustup update stable
+
+      - name: Build release
+        run: cargo build --release --target x86_64-apple-darwin
+
+      - name: Package
+        run: |
+          tar czf crony-x86_64-apple-darwin.tar.gz \
+            -C target/x86_64-apple-darwin/release crony
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crony-x86_64-apple-darwin
+          path: crony-x86_64-apple-darwin.tar.gz
+
+  build-arm:
+    name: Build (ARM)
+    runs-on: macos-14
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update Rust
+        run: rustup update stable
+
+      - name: Build release
+        run: cargo build --release --target aarch64-apple-darwin
+
+      - name: Package
+        run: |
+          tar czf crony-aarch64-apple-darwin.tar.gz \
+            -C target/aarch64-apple-darwin/release crony
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crony-aarch64-apple-darwin
+          path: crony-aarch64-apple-darwin.tar.gz
+
+  release:
+    name: GitHub Release
+    needs: [build-x86, build-arm]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: crony-x86_64-apple-darwin
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: crony-aarch64-apple-darwin
+
+      - uses: softprops/action-gh-release@c062e08bd532815e2082a7e09ce9571a6d008b69
+        with:
+          files: |
+            crony-x86_64-apple-darwin.tar.gz
+            crony-aarch64-apple-darwin.tar.gz

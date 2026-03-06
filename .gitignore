@@ -1,0 +1,8 @@
+# Rust build output
+/target
+
+# BMAD planning tooling (internal — not part of the product)
+/_bmad/
+/_bmad-output/
+/.claude/
+/.agents/
